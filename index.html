@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير العمل اليومي</title>
+    <style>
+        :root {
+            --bg-beige: #f6f2ea;
+            --card-bg: #ffffff;
+            --surface-soft: #faf8f3;
+            --green-dark: #14532d;
+            --green-primary: #1b6b3a;
+            --green-hover: #14532d;
+            --text-main: #1f2937;
+            --text-muted: #5b6470;
+            --border-color: #dfd8ca;
+            --focus-ring: rgba(27, 107, 58, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            background: var(--bg-beige);
+            padding: 28px 16px;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 32px 30px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 28px rgba(20, 83, 45, 0.07);
+        }
+
+        .page-header {
+            text-align: center;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e7e1d5;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--green-dark);
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        h3 {
+            color: var(--green-dark);
+            margin-top: 0;
+            margin-bottom: 14px;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 18px;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--green-dark);
+        }
+
+        .optional-tag {
+            font-weight: 400;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            margin-top: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--green-primary);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        input[readonly] {
+            background-color: #f1ede4;
+            color: #4b5563;
+            cursor: not-allowed;
+            font-weight: 700;
+        }
+
+        select:disabled, input:disabled, textarea:disabled {
+            background-color: #f5f3ee;
+            color: #7b8490;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            height: 85px;
+            resize: vertical;
+        }
+
+        .dependent-fields {
+            transition: opacity 0.25s ease;
+        }
+
+        .dependent-fields.locked {
+            opacity: 0.65;
+        }
+
+        /* كتلة المشروع والمهام المتعددة */
+        .projects-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+            margin-bottom: 10px;
+            padding: 10px 14px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .projects-section-title {
+            font-weight: 700;
+            color: var(--green-dark);
+            font-size: 15px;
+        }
+
+        .project-block {
+            border: 1.5px solid #cfe0d4;
+            background: #fcfbf8;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+
+        .project-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #d6cfc0;
+            flex-wrap: wrap;
+        }
+
+        .project-badge {
+            background: var(--green-dark);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .btn-remove-block {
+            background: #dc2626;
+            color: #fff;
+            padding: 5px 11px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+
+        .task-entry-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            box-shadow: 0 2px 6px rgba(20, 83, 45, 0.03);
+        }
+
+        .task-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .task-entry-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--green-primary);
+        }
+
+        .btn-remove-task {
+            background: #ef4444;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            border-radius: 6px;
+        }
+
+        .task-actions-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn-add-task-row {
+            background: #15803d;
+            color: #fff;
+            padding: 8px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .btn-add-project-block {
+            background: var(--green-primary);
+            color: #fff;
+            padding: 9px 16px;
+            font-size: 13.5px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.12s, background-color 0.2s, opacity 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-submit {
+            background: var(--green-primary);
+            flex: 1;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: var(--green-hover);
+        }
+
+        .btn-print {
+            background: #2f5d50;
+            padding: 9px 15px;
+            font-size: 13px;
+        }
+
+        .btn-excel {
+            background: #15803d;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 15px;
+        }
+
+        .btn-clear {
+            background: #b91c1c;
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+
+        .btn-toggle-tbl {
+            background: #374151;
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+
+        .btn-eval {
+            background: #0f766e;
+            padding: 9px 15px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-lists-toggle {
+            background: var(--green-primary);
+            padding: 9px 15px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* شاشة تأكيد الإرسال الخضراء */
+        .success-box {
+            display: none;
+            text-align: center;
+            padding: 38px 22px;
+            background: #eefaf2;
+            border: 1.5px solid #22c55e;
+            border-radius: 12px;
+            margin: 18px 0;
+        }
+
+        .success-message {
+            color: #14532d;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            display: inline-block;
+            padding: 13px 26px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .btn-home {
+            background: var(--green-primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 12px 26px;
+            border-radius: 8px;
+        }
+
+        .admin-bar {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border-color);
+            text-align: center;
+        }
+
+        .btn-admin {
+            background: #4b5563;
+            font-size: 13px;
+            padding: 9px 16px;
+        }
+
+        .admin-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 22px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .lists-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .lists-section-header h4 {
+            margin: 0;
+            color: var(--green-dark);
+            font-size: 16px;
+        }
+
+        .lists-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini {
+            background: #6b7280;
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
+        .admin-box {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .admin-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: #f3efe6;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+
+        .admin-box-header:hover {
+            background: #eae4d7;
+        }
+
+        .admin-box-title {
+            color: var(--green-dark);
+            font-size: 14.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .count-badge {
+            background: var(--green-primary);
+            color: #fff;
+            font-size: 11.5px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .toggle-icon {
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform 0.2s ease;
+        }
+
+        .admin-box.collapsed .toggle-icon {
+            transform: rotate(90deg);
+        }
+
+        .admin-box-body {
+            padding: 14px;
+            border-top: 1px solid #efeae0;
+        }
+
+        .admin-box.collapsed .admin-box-body {
+            display: none;
+        }
+
+        .add-row {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .add-row input, .add-row select {
+            margin-top: 0;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .btn-add {
+            background: var(--green-primary);
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        ul.item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 185px;
+            overflow-y: auto;
+        }
+
+        ul.item-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 8px;
+            border-bottom: 1px solid #f2efe9;
+            font-size: 13px;
+        }
+
+        .btn-del {
+            background: #dc2626;
+            padding: 4px 9px;
+            font-size: 12px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-close {
+            background: #1f2937;
+            font-size: 13px;
+            padding: 9px 14px;
+        }
+
+        .btn-reset {
+            background: #c2410c;
+            font-size: 13px;
+            padding: 9px 14px;
+        }
+
+        .admin-reports-box, .monthly-eval-box {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .admin-reports-box h4, .monthly-eval-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--green-dark);
+            font-size: 16px;
+        }
+
+        .monthly-eval-panel {
+            display: none;
+            margin-top: 14px;
+            padding: 18px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+
+        .filter-row label {
+            margin-top: 0;
+            font-size: 13px;
+        }
+
+        .filter-row select, .filter-row input {
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .stat-card .stat-title {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stat-card .stat-val {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--green-dark);
+            margin-top: 4px;
+        }
+
+        .eval-form-box {
+            margin-top: 16px;
+            padding: 14px;
+            background: #eef5ef;
+            border: 1px solid #c6decb;
+            border-radius: 8px;
+        }
+
+        .eval-form-box h5 {
+            margin: 0 0 10px 0;
+            color: var(--green-dark);
+            font-size: 15px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            display: none;
+            margin-top: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table.reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        table.reports-table th, table.reports-table td {
+            border: 1px solid #e5e0d5;
+            padding: 9px 10px;
+            text-align: right;
+            vertical-align: top;
+        }
+
+        table.reports-table th {
+            background: #eef5ef;
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        @media (max-width: 680px) {
+            .container {
+                padding: 22px 16px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            h2 {
+                font-size: 22px;
+            }
+        }
+
+        @media print {
+            #formSection, .success-box, .admin-bar, .lists-manager-section, .admin-actions, .no-print {
+                display: none !important;
+            }
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+                padding: 10px;
+            }
+            .admin-panel {
+                display: block !important;
+                border: none;
+                background: #fff;
+                padding: 0;
+            }
+            body.printing-eval .admin-reports-box {
+                display: none !important;
+            }
+            body.printing-eval .monthly-eval-panel {
+                display: block !important;
+                border: none;
+                padding: 0;
+            }
+            body.printing-eval #evalTableWrap {
+                display: block !important;
+                overflow: visible;
+                border: none;
+            }
+            body:not(.printing-eval) .monthly-eval-box {
+                display: none !important;
+            }
+            body:not(.printing-eval) #adminTableWrap {
+                display: block !important;
+                overflow: visible;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="page-header">
+        <h2>تقرير العمل اليومي</h2>
+    </div>
+
+    <!-- نموذج تعبئة التقرير -->
+    <div id="formSection">
+        <div class="form-grid">
+            <!-- 1. أول خانة للتعبئة: الاختصاص -->
+            <div class="field-full">
+                <label>الاختصاص:</label>
+                <select id="engSpecialty" onchange="handleSpecialtyChange()" required>
+                    <option value="">-- اختر الاختصاص أولاً لفتح باقي الخانات --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- باقي الخانات تفتح بعد اختيار الاختصاص -->
+        <div id="dependentFields" class="dependent-fields locked">
+            <div class="form-grid">
+                <div>
+                    <label>اسم المهندس:</label>
+                    <select id="engName" disabled required>
+                        <option value="">-- اختر الاختصاص أولاً --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>التاريخ:</label>
+                    <input type="text" id="reportDate" readonly disabled>
+                </div>
+            </div>
+
+            <!-- قسم المشاريع والمهام (يدعم أكثر من مشروع وأكثر من مهمة لنفس المشروع) -->
+            <div class="projects-section-header">
+                <span class="projects-section-title">المشاريع والمهام المنفذة اليوم</span>
+                <button type="button" class="btn-add-project-block" id="btnAddProjectBlock" onclick="addProjectBlock()" disabled>+ إضافة مشروع آخر</button>
+            </div>
+
+            <div id="projectBlocksContainer"></div>
+
+            <div class="form-grid">
+                <div class="field-full">
+                    <label>المعوقات أو الملاحظات العامة <span class="optional-tag">(اختياري)</span>:</label>
+                    <textarea id="notes" placeholder="اكتب أي ملاحظات إن وجدت..." disabled></textarea>
+                </div>
+
+                <div class="field-full">
+                    <label>خطة الغد:</label>
+                    <textarea id="tomorrowPlan" placeholder="المهام المخطط لها غداً..." disabled required></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-submit" id="submitBtn" onclick="submitReport()" disabled>إضافة التقرير</button>
+        </div>
+    </div>
+
+    <!-- رسالة النجاح والعودة للصفحة الرئيسية -->
+    <div class="success-box" id="successSection">
+        <div class="success-message">تم إرسال التقرير بنجاح</div>
+        <div>
+            <button class="btn-home" onclick="returnToHome()">العودة إلى الصفحة الرئيسية</button>
+        </div>
+    </div>
+
+    <!-- زر رئيس القسم -->
+    <div class="admin-bar">
+        <button class="btn-admin" onclick="openAdmin()">إدارة القوائم والتقارير (رئيس القسم)</button>
+    </div>
+
+    <!-- لوحة رئيس القسم -->
+    <div class="admin-panel" id="adminPanel">
+        <h3>لوحة رئيس القسم</h3>
+
+        <!-- قسم القوائم القابلة للتعديل -->
+        <div class="lists-manager-section">
+            <div class="lists-section-header no-print">
+                <h4>إدارة القوائم والمشاريع والمهام</h4>
+                <div class="lists-controls">
+                    <button type="button" class="btn-lists-toggle" id="toggleAllListsSectionBtn" onclick="toggleListsContainer()">إخفاء قسم القوائم</button>
+                    <button type="button" class="btn-mini" onclick="setAllCardsCollapsed(false)">فتح جميع القوائم</button>
+                    <button type="button" class="btn-mini" onclick="setAllCardsCollapsed(true)">طي جميع القوائم</button>
+                </div>
+            </div>
+
+            <div class="admin-grid" id="adminListsGrid">
+                <div class="admin-box collapsed" id="card-specialties">
+                    <div class="admin-box-header" onclick="toggleAdminCard('card-specialties')">
+                        <span class="admin-box-title">الاختصاصات <span class="count-badge" id="badge-specialties">0</span></span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="admin-box-body">
+                        <div class="add-row">
+                            <input type="text" id="newSpec" placeholder="اسم الاختصاص الجديد">
+                            <button class="btn-add" onclick="addSpecialty()">إضافة اختصاص</button>
+                        </div>
+                        <ul class="item-list" id="list-specialties"></ul>
+                    </div>
+                </div>
+
+                <div class="admin-box collapsed" id="card-engineers">
+                    <div class="admin-box-header" onclick="toggleAdminCard('card-engineers')">
+                        <span class="admin-box-title">المهندسون (حسب الاختصاص) <span class="count-badge" id="badge-engineers">0</span></span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="admin-box-body">
+                        <div class="add-row">
+                            <select id="newEngSpec"></select>
+                            <input type="text" id="newEngName" placeholder="اسم المهندس">
+                            <button class="btn-add" onclick="addEngineer()">إضافة مهندس</button>
+                        </div>
+                        <ul class="item-list" id="list-engineers"></ul>
+                    </div>
+                </div>
+
+                <div class="admin-box collapsed" id="card-projects">
+                    <div class="admin-box-header" onclick="toggleAdminCard('card-projects')">
+                        <span class="admin-box-title">المشاريع <span class="count-badge" id="badge-projects">0</span></span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="admin-box-body">
+                        <div class="add-row">
+                            <input type="text" id="newProj" placeholder="اسم مشروع جديد">
+                            <button class="btn-add" onclick="addProject()">إضافة مشروع</button>
+                        </div>
+                        <ul class="item-list" id="list-projects"></ul>
+                    </div>
+                </div>
+
+                <div class="admin-box collapsed" id="card-categories">
+                    <div class="admin-box-header" onclick="toggleAdminCard('card-categories')">
+                        <span class="admin-box-title">التصنيف الرئيسي <span class="count-badge" id="badge-categories">0</span></span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="admin-box-body">
+                        <div class="add-row">
+                            <input type="text" id="newCategory" placeholder="تصنيف رئيسي جديد">
+                            <button class="btn-add" onclick="addCategory()">إضافة تصنيف</button>
+                        </div>
+                        <ul class="item-list" id="list-categories"></ul>
+                    </div>
+                </div>
+
+                <div class="admin-box collapsed" id="card-tasks">
+                    <div class="admin-box-header" onclick="toggleAdminCard('card-tasks')">
+                        <span class="admin-box-title">المهام (حسب التصنيف الرئيسي) <span class="count-badge" id="badge-tasks">0</span></span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="admin-box-body">
+                        <div class="add-row">
+                            <select id="newTaskCategory"></select>
+                            <input type="text" id="newTask" placeholder="مهمة جديدة للتصنيف المختار">
+                            <button class="btn-add" onclick="addTask()">إضافة مهمة للتصنيف</button>
+                        </div>
+                        <ul class="item-list" id="list-tasks"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم عزل تقارير شخص واحد خلال الشهر وتقييمه -->
+        <div class="monthly-eval-box">
+            <h4>متابعة وتقييم مهندس خلال الشهر</h4>
+            <div class="admin-actions no-print" style="margin-top: 8px;">
+                <button class="btn-eval" onclick="toggleMonthlyEvalPanel()">عزل تقارير مهندس خلال الشهر وتقييمه</button>
+            </div>
+
+            <div class="monthly-eval-panel" id="monthlyEvalPanel">
+                <div class="filter-row no-print">
+                    <div>
+                        <label>اختر المهندس:</label>
+                        <select id="evalEngineerSelect" onchange="renderEngineerMonthlyView()">
+                            <option value="">-- اختر المهندس --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>اختر الشهر:</label>
+                        <input type="month" id="evalMonthInput" onchange="renderEngineerMonthlyView()">
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-excel" onclick="exportSingleEngineerExcel()">تصدير تقرير المهندس (Excel)</button>
+                        <button class="btn-print" onclick="printSingleEngineerEval()">طباعة تقييم المهندس / PDF</button>
+                    </div>
+                </div>
+
+                <div id="evalResultArea" style="display:none;">
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-title">عدد التقارير في الشهر</div>
+                            <div class="stat-val" id="statReportCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">متوسط نسبة الإنجاز</div>
+                            <div class="stat-val" id="statAvgCompletion">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">التقييم الشهري المحفوظ</div>
+                            <div class="stat-val" id="statSavedGrade">غير مقيم</div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" id="evalTableWrap" style="display:block;">
+                        <table class="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>التاريخ</th>
+                                    <th>الاختصاص</th>
+                                    <th>المشروع</th>
+                                    <th>المبنى</th>
+                                    <th>التصنيف الرئيسي</th>
+                                    <th>المهمة</th>
+                                    <th>نسبة الإنجاز</th>
+                                    <th>الملاحظات</th>
+                                    <th>خطة الغد</th>
+                                </tr>
+                            </thead>
+                            <tbody id="evalReportsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- بطاقة تقييم رئيس القسم للمهندس -->
+                    <div class="eval-form-box">
+                        <h5>تقييم أداء المهندس الشهري</h5>
+                        <div class="form-grid">
+                            <div>
+                                <label>درجة التقييم (من 100) أو التقدير:</label>
+                                <select id="evalRatingSelect">
+                                    <option value="">-- اختر التقدير --</option>
+                                    <option value="ممتاز (90 - 100)">ممتاز (90 - 100)</option>
+                                    <option value="جيد جداً (80 - 89)">جيد جداً (80 - 89)</option>
+                                    <option value="جيد (70 - 79)">جيد (70 - 79)</option>
+                                    <option value="مقبول (60 - 69)">مقبول (60 - 69)</option>
+                                    <option value="يحتاج تحسين (أقل من 60)">يحتاج تحسين (أقل من 60)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>الدرجة الرقمية (%) <span class="optional-tag">(اختياري)</span>:</label>
+                                <input type="number" id="evalNumericScore" min="0" max="100" placeholder="مثلاً: 92">
+                            </div>
+                            <div class="field-full">
+                                <label>ملاحظات وتوصيات التقييم الشهري:</label>
+                                <textarea id="evalNotesInput" placeholder="اكتب ملاحظات رئيس القسم حول التزام المهندس وجودة إنجازه خلال الشهر..."></textarea>
+                            </div>
+                        </div>
+                        <div class="admin-actions no-print" style="margin-top: 12px;">
+                            <button class="btn-add" onclick="saveMonthlyEvaluation()">حفظ التقييم الشهري</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم التقارير المجمّعة (يظهر لرئيس القسم فقط) -->
+        <div class="admin-reports-box">
+            <h4>جميع التقارير المجمّعة (<span id="adminBatchCount">0</span>)</h4>
+            <div class="admin-actions no-print" style="margin-top: 8px;">
+                <button class="btn-excel" onclick="exportBatchToExcel()">تصدير جميع التقارير بملف Excel واحد</button>
+                <button class="btn-print" onclick="printAdminReports()">طباعة جميع التقارير / PDF</button>
+                <button class="btn-toggle-tbl" onclick="toggleAdminTable()">عرض / إخفاء جدول التقارير</button>
+                <button class="btn-clear" onclick="clearBatch()">مسح التقارير المجمّعة</button>
+            </div>
+            <div class="table-wrap" id="adminTableWrap">
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>الاختصاص</th>
+                            <th>اسم المهندس</th>
+                            <th>المشروع</th>
+                            <th>المبنى</th>
+                            <th>التصنيف الرئيسي</th>
+                            <th>المهمة</th>
+                            <th>نسبة الإنجاز</th>
+                            <th>الملاحظات</th>
+                            <th>خطة الغد</th>
+                            <th class="no-print">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminReportsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-actions no-print">
+            <button class="btn-reset" onclick="resetDefaults()">استعادة القوائم الافتراضية</button>
+            <button class="btn-close" onclick="closeAdmin()">إغلاق اللوحة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PASS = "admin123";
+    const STORAGE_KEY = "daily_work_report_lists_v7";
+    const BATCH_KEY = "daily_work_report_batch_v5";
+    const EVAL_KEY = "daily_work_report_monthly_eval_v1";
+
+    const defaultData = {
+        specialties: ["مدني", "معماري", "إنشائي", "كهرباء", "ميكانيك"],
+        engineers: [
+            { name: "م. أحمد حسن", specialty: "مدني" },
+            { name: "م. سامر خليل", specialty: "معماري" },
+            { name: "م. نور الدين", specialty: "إنشائي" },
+            { name: "م. رامي يوسف", specialty: "كهرباء" }
+        ],
+        projects: ["مشروع 1", "مشروع 2"],
+        mainCategories: ["تنفيذ موقعي", "دراسة وتصميم", "إشراف ومتابعة", "تسعير وحساب كميات"],
+        tasks: [
+            { title: "متابعة صب وتجهيز الحديد", category: "تنفيذ موقعي" },
+            { title: "مطابقة المناسيب والمحاور", category: "تنفيذ موقعي" },
+            { title: "إعداد المخططات التنفيذية", category: "دراسة وتصميم" },
+            { title: "تدقيق الحسابات الإنشائية", category: "دراسة وتصميم" },
+            { title: "مراجعة دفاتر الشروط والمواصفات", category: "إشراف ومتابعة" },
+            { title: "إعداد مستخلصات وجداول الكميات", category: "تسعير وحساب كميات" }
+        ]
+    };
+
+    let reportsBatch = [];
+    let projectBlockCounter = 0;
+    let taskRowCounter = 0;
+
+    function getTodayInfo() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        return {
+            display: now.toLocaleDateString("ar-EG", {
+                weekday: "long",
+                year: "numeric",
+                month: "numeric",
+                day: "numeric"
+            }),
+            isoDate: `${yyyy}-${mm}-${dd}`,
+            monthKey: `${yyyy}-${mm}`
+        };
+    }
+
+    const todayInfo = getTodayInfo();
+    document.getElementById("reportDate").value = todayInfo.display;
+    document.getElementById("evalMonthInput").value = todayInfo.monthKey;
+
+    function addProjectBlock(selectedProj = "", initialTasksData = null) {
+        const container = document.getElementById("projectBlocksContainer");
+        const blockId = `projBlock_${++projectBlockCounter}`;
+        const data = getData();
+        const isUnlocked = Boolean(document.getElementById("engSpecialty").value);
+
+        const blockEl = document.createElement("div");
+        blockEl.className = "project-block";
+        blockEl.id = blockId;
+
+        let projOptionsHtml = `<option value="">-- اختر المشروع --</option>`;
+        data.projects.forEach(p => {
+            const sel = p === selectedProj ? "selected" : "";
+            projOptionsHtml += `<option value="${escapeAttr(p)}" ${sel}>${escapeAttr(p)}</option>`;
+        });
+
+        blockEl.innerHTML = `
+            <div class="project-block-header">
+                <span class="project-badge" id="${blockId}_badge">المشروع #${container.children.length + 1}</span>
+                <button type="button" class="btn-remove-block" id="${blockId}_removeBtn" onclick="removeProjectBlock('${blockId}')" style="display:none;">حذف هذا المشروع</button>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>اسم المشروع:</label>
+                    <select id="${blockId}_project" ${isUnlocked ? "" : "disabled"} required>
+                        ${projOptionsHtml}
+                    </select>
+                </div>
+
+                <div>
+                    <label>المبنى:</label>
+                    <input type="text" id="${blockId}_building" placeholder="اكتب اسم أو رقم المبنى..." ${isUnlocked ? "" : "disabled"} required>
+                </div>
+            </div>
+
+            <div id="${blockId}_tasksContainer"></div>
+
+            <div class="task-actions-bar">
+                <button type="button" class="btn-add-task-row" id="${blockId}_btnAddTaskRow" onclick="addTaskEntryToBlock('${blockId}')" ${isUnlocked ? "" : "disabled"}>+ إضافة مهمة أخرى لنفس المشروع</button>
+            </div>
+        `;
+
+        container.appendChild(blockEl);
+
+        if (Array.isArray(initialTasksData) && initialTasksData.length > 0) {
+            initialTasksData.forEach(tData => addTaskEntryToBlock(blockId, tData));
+        } else {
+            addTaskEntryToBlock(blockId);
+        }
+
+        refreshProjectBlockHeaders();
+    }
+
+    function removeProjectBlock(blockId) {
+        const container = document.getElementById("projectBlocksContainer");
+        if (container.children.length <= 1) {
+            alert("يجب أن يحتوي التقرير على مشروع واحد على الأقل.");
+            return;
+        }
+        const el = document.getElementById(blockId);
+        if (el) el.remove();
+        refreshProjectBlockHeaders();
+    }
+
+    function refreshProjectBlockHeaders() {
+        const blocks = Array.from(document.querySelectorAll("#projectBlocksContainer .project-block"));
+        blocks.forEach((blk, idx) => {
+            const badge = document.getElementById(`${blk.id}_badge`);
+            const removeBtn = document.getElementById(`${blk.id}_removeBtn`);
+            if (badge) badge.textContent = `المشروع #${idx + 1}`;
+            if (removeBtn) removeBtn.style.display = blocks.length > 1 ? "inline-block" : "none";
+        });
+    }
+
+    function addTaskEntryToBlock(blockId, preset = null) {
+        const tasksContainer = document.getElementById(`${blockId}_tasksContainer`);
+        if (!tasksContainer) return;
+
+        const taskId = `${blockId}_task_${++taskRowCounter}`;
+        const data = getData();
+        const isUnlocked = Boolean(document.getElementById("engSpecialty").value);
+        const initialCat = preset && preset.mainCategory ? preset.mainCategory : "";
+
+        let catOptionsHtml = `<option value="">-- اختر التصنيف الرئيسي --</option>`;
+        data.mainCategories.forEach(c => {
+            const sel = c === initialCat ? "selected" : "";
+            catOptionsHtml += `<option value="${escapeAttr(c)}" ${sel}>${escapeAttr(c)}</option>`;
+        });
+
+        const cardEl = document.createElement("div");
+        cardEl.className = "task-entry-card";
+        cardEl.id = taskId;
+
+        cardEl.innerHTML = `
+            <div class="task-entry-header">
+                <span class="task-entry-label" id="${taskId}_label">مهمة #${tasksContainer.children.length + 1}</span>
+                <button type="button" class="btn-remove-task" id="${taskId}_delBtn" onclick="removeTaskEntry('${blockId}', '${taskId}')" style="display:none;">حذف المهمة</button>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>التصنيف الرئيسي:</label>
+                    <select id="${taskId}_category" onchange="onTaskCategorySelectChange('${blockId}', '${taskId}')" ${isUnlocked ? "" : "disabled"} required>
+                        ${catOptionsHtml}
+                    </select>
+                </div>
+
+                <div>
+                    <label>المهمة:</label>
+                    <select id="${taskId}_taskSelect" ${isUnlocked && initialCat ? "" : "disabled"} required>
+                        <option value="">${initialCat ? "-- اختر المهمة --" : "-- اختر التصنيف الرئيسي أولاً --"}</option>
+                    </select>
+                </div>
+
+                <div class="field-full">
+                    <label>نسبة الإنجاز (%):</label>
+                    <input type="number" id="${taskId}_rate" min="0" max="100" step="1" placeholder="أدخل نسبة الإنجاز من 0 إلى 100" value="${preset ? escapeAttr(preset.rate) : ""}" ${isUnlocked ? "" : "disabled"} required>
+                </div>
+            </div>
+        `;
+
+        tasksContainer.appendChild(cardEl);
+        populateTaskSelectForEntry(blockId, taskId, preset ? preset.task : null);
+        refreshTaskEntryHeaders(blockId);
+    }
+
+    function removeTaskEntry(blockId, taskId) {
+        const tasksContainer = document.getElementById(`${blockId}_tasksContainer`);
+        if (!tasksContainer) return;
+        if (tasksContainer.children.length <= 1) {
+            alert("يجب أن يحتوي المشروع على مهمة واحدة على الأقل.");
+            return;
+        }
+        const el = document.getElementById(taskId);
+        if (el) el.remove();
+        refreshTaskEntryHeaders(blockId);
+    }
+
+    function refreshTaskEntryHeaders(blockId) {
+        const tasksContainer = document.getElementById(`${blockId}_tasksContainer`);
+        if (!tasksContainer) return;
+        const cards = Array.from(tasksContainer.querySelectorAll(".task-entry-card"));
+        cards.forEach((card, idx) => {
+            const lbl = document.getElementById(`${card.id}_label`);
+            const delBtn = document.getElementById(`${card.id}_delBtn`);
+            if (lbl) lbl.textContent = `مهمة #${idx + 1}`;
+            if (delBtn) delBtn.style.display = cards.length > 1 ? "inline-block" : "none";
+        });
+    }
+
+    function populateTaskSelectForEntry(blockId, taskId, forcedTask = null) {
+        const data = getData();
+        const isUnlocked = Boolean(document.getElementById("engSpecialty").value);
+        const selectedCategory = document.getElementById(`${taskId}_category`)?.value || "";
+        const taskSelect = document.getElementById(`${taskId}_taskSelect`);
+        if (!taskSelect) return;
+
+        const prevVal = forcedTask !== null ? forcedTask : taskSelect.value;
+        taskSelect.innerHTML = "";
+
+        if (!isUnlocked || !selectedCategory) {
+            taskSelect.disabled = true;
+            taskSelect.innerHTML = `<option value="">-- اختر التصنيف الرئيسي أولاً --</option>`;
+            return;
+        }
+
+        const filtered = data.tasks.filter(t => t.category === selectedCategory);
+        taskSelect.disabled = false;
+
+        if (filtered.length === 0) {
+            taskSelect.innerHTML = `<option value="">لا توجد مهام مسجلة لهذا التصنيف</option>`;
+            return;
+        }
+
+        taskSelect.innerHTML = `<option value="">-- اختر المهمة --</option>`;
+        filtered.forEach(t => {
+            const opt = document.createElement("option");
+            opt.value = t.title;
+            opt.textContent = t.title;
+            taskSelect.appendChild(opt);
+        });
+
+        if (filtered.some(t => t.title === prevVal)) {
+            taskSelect.value = prevVal;
+        }
+    }
+
+    function onTaskCategorySelectChange(blockId, taskId) {
+        populateTaskSelectForEntry(blockId, taskId);
+    }
+
+    function syncAllFormBlocksWithData(options = {}) {
+        const data = getData();
+        const blocks = Array.from(document.querySelectorAll("#projectBlocksContainer .project-block"));
+
+        blocks.forEach(blk => {
+            const projSelect = document.getElementById(`${blk.id}_project`);
+            if (projSelect) {
+                const prevProj = projSelect.value;
+                projSelect.innerHTML = `<option value="">-- اختر المشروع --</option>`;
+                data.projects.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p;
+                    opt.textContent = p;
+                    projSelect.appendChild(opt);
+                });
+                if (data.projects.includes(prevProj)) {
+                    projSelect.value = prevProj;
+                }
+            }
+
+            const tasksContainer = document.getElementById(`${blk.id}_tasksContainer`);
+            if (tasksContainer) {
+                const cards = Array.from(tasksContainer.querySelectorAll(".task-entry-card"));
+                cards.forEach(card => {
+                    const catSelect = document.getElementById(`${card.id}_category`);
+                    if (catSelect) {
+                        const prevCat = catSelect.value;
+                        catSelect.innerHTML = `<option value="">-- اختر التصنيف الرئيسي --</option>`;
+                        data.mainCategories.forEach(c => {
+                            const opt = document.createElement("option");
+                            opt.value = c;
+                            opt.textContent = c;
+                            catSelect.appendChild(opt);
+                        });
+                        if (data.mainCategories.includes(prevCat)) {
+                            catSelect.value = prevCat;
+                        }
+                    }
+
+                    const forcedTask = (options.targetTaskId === card.id && options.selectTask)
+                        ? options.selectTask
+                        : null;
+                    populateTaskSelectForEntry(blk.id, card.id, forcedTask);
+                });
+            }
+        });
+    }
+
+    function toggleAdminCard(cardId) {
+        const card = document.getElementById(cardId);
+        if (card) {
+            card.classList.toggle("collapsed");
+        }
+    }
+
+    function setAllCardsCollapsed(shouldCollapse) {
+        const grid = document.getElementById("adminListsGrid");
+        if (grid.style.display === "none") {
+            grid.style.display = "grid";
+            document.getElementById("toggleAllListsSectionBtn").textContent = "إخفاء قسم القوائم";
+        }
+        document.querySelectorAll("#adminListsGrid .admin-box").forEach(card => {
+            if (shouldCollapse) {
+                card.classList.add("collapsed");
+            } else {
+                card.classList.remove("collapsed");
+            }
+        });
+    }
+
+    function toggleListsContainer() {
+        const grid = document.getElementById("adminListsGrid");
+        const btn = document.getElementById("toggleAllListsSectionBtn");
+        const isHidden = grid.style.display === "none";
+        grid.style.display = isHidden ? "grid" : "none";
+        btn.textContent = isHidden ? "إخفاء قسم القوائم" : "إظهار قسم القوائم";
+    }
+
+    function normalizeTasks(rawTasks, categoriesList = defaultData.mainCategories) {
+        if (!Array.isArray(rawTasks)) return [...defaultData.tasks];
+        return rawTasks.map(item => {
+            if (typeof item === "string") {
+                return { title: item, category: categoriesList[0] || "" };
+            }
+            return {
+                title: item.title || "",
+                category: item.category || categoriesList[0] || ""
+            };
+        }).filter(t => t.title);
+    }
+
+    function getData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+        const parsed = JSON.parse(saved);
+        const mainCategories = parsed.mainCategories || [...defaultData.mainCategories];
+        return {
+            specialties: parsed.specialties || [...defaultData.specialties],
+            engineers: parsed.engineers || [...defaultData.engineers],
+            projects: parsed.projects || [...defaultData.projects],
+            mainCategories,
+            tasks: normalizeTasks(parsed.tasks, mainCategories)
+        };
+    }
+
+    function saveData(data, options = {}) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        renderAll(options);
+    }
+
+    function populateSimpleSelect(selectId, placeholder, items, forcedValue = null) {
+        const select = document.getElementById(selectId);
+        const prevVal = forcedValue !== null ? forcedValue : select.value;
+        select.innerHTML = `<option value="">${placeholder}</option>`;
+        items.forEach(item => {
+            const opt = document.createElement("option");
+            opt.value = item;
+            opt.textContent = item;
+            select.appendChild(opt);
+        });
+        if (items.includes(prevVal)) {
+            select.value = prevVal;
+        }
+    }
+
+    function populateSpecialties() {
+        const data = getData();
+        populateSimpleSelect("engSpecialty", "-- اختر الاختصاص أولاً لفتح باقي الخانات --", data.specialties);
+        handleSpecialtyChange(false);
+    }
+
+    function handleSpecialtyChange(shouldSyncBlocks = true) {
+        const selectedSpec = document.getElementById("engSpecialty").value;
+        const depWrapper = document.getElementById("dependentFields");
+        const isUnlocked = Boolean(selectedSpec);
+
+        const topControls = [
+            "engName",
+            "reportDate",
+            "btnAddProjectBlock",
+            "notes",
+            "tomorrowPlan",
+            "submitBtn"
+        ];
+        topControls.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = !isUnlocked;
+        });
+
+        const blocks = Array.from(document.querySelectorAll("#projectBlocksContainer .project-block"));
+        blocks.forEach(blk => {
+            const projSel = document.getElementById(`${blk.id}_project`);
+            const bldInp = document.getElementById(`${blk.id}_building`);
+            const btnAddTaskRow = document.getElementById(`${blk.id}_btnAddTaskRow`);
+
+            if (projSel) projSel.disabled = !isUnlocked;
+            if (bldInp) bldInp.disabled = !isUnlocked;
+            if (btnAddTaskRow) btnAddTaskRow.disabled = !isUnlocked;
+
+            const cards = Array.from(document.querySelectorAll(`#${blk.id}_tasksContainer .task-entry-card`));
+            cards.forEach(card => {
+                const catSel = document.getElementById(`${card.id}_category`);
+                const taskSel = document.getElementById(`${card.id}_taskSelect`);
+                const rateInp = document.getElementById(`${card.id}_rate`);
+                const hasCategory = Boolean(catSel && catSel.value);
+
+                if (catSel) catSel.disabled = !isUnlocked;
+                if (taskSel) taskSel.disabled = !(isUnlocked && hasCategory);
+                if (rateInp) rateInp.disabled = !isUnlocked;
+            });
+        });
+
+        if (isUnlocked) {
+            depWrapper.classList.remove("locked");
+            updateEngineersBySpecialty();
+            if (shouldSyncBlocks) {
+                syncAllFormBlocksWithData();
+            }
+        } else {
+            depWrapper.classList.add("locked");
+            const engSelect = document.getElementById("engName");
+            engSelect.innerHTML = `<option value="">-- اختر الاختصاص أولاً --</option>`;
+        }
+    }
+
+    function updateEngineersBySpecialty() {
+        const data = getData();
+        const selectedSpec = document.getElementById("engSpecialty").value;
+        const engSelect = document.getElementById("engName");
+        const prevEng = engSelect.value;
+        engSelect.innerHTML = "";
+
+        if (!selectedSpec) {
+            engSelect.disabled = true;
+            engSelect.innerHTML = `<option value="">-- اختر الاختصاص أولاً --</option>`;
+            return;
+        }
+
+        const filtered = data.engineers.filter(e => e.specialty === selectedSpec);
+        engSelect.disabled = false;
+
+        if (filtered.length === 0) {
+            engSelect.innerHTML = `<option value="">لا يوجد مهندسون مسجلون في هذا الاختصاص</option>`;
+            return;
+        }
+
+        engSelect.innerHTML = `<option value="">-- اختر اسم المهندس --</option>`;
+        filtered.forEach(e => {
+            const opt = document.createElement("option");
+            opt.value = e.name;
+            opt.textContent = e.name;
+            engSelect.appendChild(opt);
+        });
+
+        if (filtered.some(e => e.name === prevEng)) {
+            engSelect.value = prevEng;
+        }
+    }
+
+    function renderSimpleAdminList(listId, items, deleteFnName) {
+        const ul = document.getElementById(listId);
+        ul.innerHTML = "";
+        items.forEach((item, idx) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<span>${escapeHtml(item)}</span><button class="btn-del" onclick="${deleteFnName}(${idx})">حذف</button>`;
+            ul.appendChild(li);
+        });
+    }
+
+    function renderAdminPanel() {
+        const data = getData();
+
+        document.getElementById("badge-specialties").textContent = data.specialties.length;
+        document.getElementById("badge-engineers").textContent = data.engineers.length;
+        document.getElementById("badge-projects").textContent = data.projects.length;
+        document.getElementById("badge-categories").textContent = data.mainCategories.length;
+        document.getElementById("badge-tasks").textContent = data.tasks.length;
+
+        renderSimpleAdminList("list-specialties", data.specialties, "deleteSpecialty");
+
+        const newEngSpec = document.getElementById("newEngSpec");
+        newEngSpec.innerHTML = "";
+        data.specialties.forEach(sp => {
+            const opt = document.createElement("option");
+            opt.value = sp;
+            opt.textContent = sp;
+            newEngSpec.appendChild(opt);
+        });
+
+        const engList = document.getElementById("list-engineers");
+        engList.innerHTML = "";
+        data.engineers.forEach((e, idx) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<span>${escapeHtml(e.name)} (${escapeHtml(e.specialty)})</span><button class="btn-del" onclick="deleteEngineer(${idx})">حذف</button>`;
+            engList.appendChild(li);
+        });
+
+        renderSimpleAdminList("list-projects", data.projects, "deleteProject");
+        renderSimpleAdminList("list-categories", data.mainCategories, "deleteCategory");
+
+        const newTaskCategory = document.getElementById("newTaskCategory");
+        const prevTaskCat = newTaskCategory.value;
+        newTaskCategory.innerHTML = "";
+        data.mainCategories.forEach(cat => {
+            const opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            newTaskCategory.appendChild(opt);
+        });
+        if (data.mainCategories.includes(prevTaskCat)) {
+            newTaskCategory.value = prevTaskCat;
+        }
+
+        const taskList = document.getElementById("list-tasks");
+        taskList.innerHTML = "";
+        data.tasks.forEach((t, idx) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<span>${escapeHtml(t.title)} <strong>(${escapeHtml(t.category)})</strong></span><button class="btn-del" onclick="deleteTask(${idx})">حذف</button>`;
+            taskList.appendChild(li);
+        });
+
+        populateEvalEngineersDropdown();
+    }
+
+    function renderAll(options = {}) {
+        const currentSpec = document.getElementById("engSpecialty").value;
+        const currentEng = document.getElementById("engName").value;
+        populateSpecialties();
+        if (currentSpec) {
+            document.getElementById("engSpecialty").value = currentSpec;
+            handleSpecialtyChange(false);
+            updateEngineersBySpecialty();
+            if (currentEng) {
+                const engSel = document.getElementById("engName");
+                if (Array.from(engSel.options).some(o => o.value === currentEng)) {
+                    engSel.value = currentEng;
+                }
+            }
+        }
+        syncAllFormBlocksWithData(options);
+        renderAdminPanel();
+    }
+
+    function openAdmin() {
+        const pass = prompt("أدخل كلمة مرور رئيس القسم:");
+        if (pass === null) return;
+        if (pass === ADMIN_PASS) {
+            document.getElementById("adminPanel").style.display = "block";
+            renderAdminBatchTable();
+            populateEvalEngineersDropdown();
+        } else {
+            alert("كلمة المرور غير صحيحة.");
+        }
+    }
+
+    function closeAdmin() {
+        document.getElementById("adminPanel").style.display = "none";
+    }
+
+    function addSpecialty() {
+        const input = document.getElementById("newSpec");
+        const val = input.value.trim();
+        if (!val) return;
+        const data = getData();
+        if (!data.specialties.includes(val)) {
+            data.specialties.push(val);
+            saveData(data);
+        }
+        input.value = "";
+    }
+
+    function deleteSpecialty(idx) {
+        const data = getData();
+        const removedSpec = data.specialties[idx];
+        data.specialties.splice(idx, 1);
+        data.engineers = data.engineers.filter(e => e.specialty !== removedSpec);
+        saveData(data);
+    }
+
+    function addEngineer() {
+        const nameInput = document.getElementById("newEngName");
+        const specSelect = document.getElementById("newEngSpec");
+        const name = nameInput.value.trim();
+        const specialty = specSelect.value;
+        if (!name || !specialty) return;
+        const data = getData();
+        data.engineers.push({ name, specialty });
+        saveData(data);
+        nameInput.value = "";
+    }
+
+    function deleteEngineer(idx) {
+        const data = getData();
+        data.engineers.splice(idx, 1);
+        saveData(data);
+    }
+
+    function addProject() {
+        const input = document.getElementById("newProj");
+        const val = input.value.trim();
+        if (!val) return;
+        const data = getData();
+        if (!data.projects.includes(val)) {
+            data.projects.push(val);
+            saveData(data);
+        }
+        input.value = "";
+    }
+
+    function deleteProject(idx) {
+        const data = getData();
+        data.projects.splice(idx, 1);
+        saveData(data);
+    }
+
+    function addCategory() {
+        const input = document.getElementById("newCategory");
+        const val = input.value.trim();
+        if (!val) return;
+        const data = getData();
+        if (!data.mainCategories.includes(val)) {
+            data.mainCategories.push(val);
+            saveData(data);
+            document.getElementById("newTaskCategory").value = val;
+        }
+        input.value = "";
+    }
+
+    function deleteCategory(idx) {
+        const data = getData();
+        const removedCat = data.mainCategories[idx];
+        data.mainCategories.splice(idx, 1);
+        data.tasks = data.tasks.filter(t => t.category !== removedCat);
+        saveData(data);
+    }
+
+    function addTask() {
+        const titleInput = document.getElementById("newTask");
+        const catSelect = document.getElementById("newTaskCategory");
+        const title = titleInput.value.trim();
+        const category = catSelect.value;
+        if (!title || !category) {
+            alert("يرجى اختيار التصنيف الرئيسي وإدخال اسم المهمة.");
+            return;
+        }
+        const data = getData();
+        data.tasks.push({ title, category });
+        saveData(data);
+        titleInput.value = "";
+    }
+
+    function deleteTask(idx) {
+        const data = getData();
+        data.tasks.splice(idx, 1);
+        saveData(data);
+    }
+
+    function resetDefaults() {
+        if (confirm("هل تريد استعادة القوائم الافتراضية؟")) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+            renderAll();
+        }
+    }
+
+    function loadBatch() {
+        const saved = localStorage.getItem(BATCH_KEY);
+        if (saved) {
+            try { reportsBatch = JSON.parse(saved); } catch (e) { reportsBatch = []; }
+        }
+        updateBatchCountOnly();
+    }
+
+    function saveBatch() {
+        localStorage.setItem(BATCH_KEY, JSON.stringify(reportsBatch));
+        updateBatchCountOnly();
+        renderAdminBatchTable();
+        populateEvalEngineersDropdown();
+        renderEngineerMonthlyView();
+    }
+
+    function updateBatchCountOnly() {
+        document.getElementById("adminBatchCount").textContent = reportsBatch.length;
+    }
+
+    function submitReport() {
+        const specialty = document.getElementById("engSpecialty").value;
+        const engineer = document.getElementById("engName").value;
+        const date = document.getElementById("reportDate").value;
+        const notes = document.getElementById("notes").value.trim() || "لا يوجد";
+        const tomorrowPlan = document.getElementById("tomorrowPlan").value.trim();
+
+        if (!specialty) {
+            alert("يرجى اختيار الاختصاص أولاً.");
+            return;
+        }
+        if (!engineer) {
+            alert("يرجى اختيار اسم المهندس.");
+            return;
+        }
+        if (!date) {
+            alert("التاريخ غير متوفر.");
+            return;
+        }
+
+        const blocks = Array.from(document.querySelectorAll("#projectBlocksContainer .project-block"));
+        const entriesToAdd = [];
+        const currentDateInfo = getTodayInfo();
+
+        for (let bIdx = 0; bIdx < blocks.length; bIdx++) {
+            const blk = blocks[bIdx];
+            const project = document.getElementById(`${blk.id}_project`)?.value || "";
+            const building = document.getElementById(`${blk.id}_building`)?.value.trim() || "";
+
+            if (!project) {
+                alert(`يرجى اختيار اسم المشروع في قسم المشروع #${bIdx + 1}.`);
+                return;
+            }
+            if (!building) {
+                alert(`يرجى كتابة اسم أو رقم المبنى في قسم المشروع #${bIdx + 1}.`);
+                return;
+            }
+
+            const taskCards = Array.from(document.querySelectorAll(`#${blk.id}_tasksContainer .task-entry-card`));
+            if (taskCards.length === 0) {
+                alert(`يرجى إضافة مهمة واحدة على الأقل للمشروع "${project}".`);
+                return;
+            }
+
+            for (let tIdx = 0; tIdx < taskCards.length; tIdx++) {
+                const card = taskCards[tIdx];
+                const mainCategory = document.getElementById(`${card.id}_category`)?.value || "";
+                const task = document.getElementById(`${card.id}_taskSelect`)?.value || "";
+                const rateRaw = document.getElementById(`${card.id}_rate`)?.value.trim() || "";
+
+                if (!mainCategory) {
+                    alert(`يرجى اختيار التصنيف الرئيسي في المهمة #${tIdx + 1} ضمن المشروع "${project}".`);
+                    return;
+                }
+                if (!task) {
+                    alert(`يرجى اختيار المهمة في المهمة #${tIdx + 1} ضمن المشروع "${project}".`);
+                    return;
+                }
+
+                const rateNum = Number(rateRaw);
+                if (rateRaw === "" || Number.isNaN(rateNum) || rateNum < 0 || rateNum > 100) {
+                    alert(`يرجى إدخال نسبة إنجاز صحيحة بين 0 و 100 في المهمة "${task}" ضمن المشروع "${project}".`);
+                    return;
+                }
+
+                entriesToAdd.push({
+                    date,
+                    isoDate: currentDateInfo.isoDate,
+                    monthKey: currentDateInfo.monthKey,
+                    specialty,
+                    engineer,
+                    project,
+                    building,
+                    mainCategory,
+                    task,
+                    completionRate: `${rateNum}%`,
+                    rateNum,
+                    notes,
+                    tomorrowPlan
+                });
+            }
+        }
+
+        if (!tomorrowPlan) {
+            alert("يرجى إدخال خطة الغد.");
+            return;
+        }
+
+        entriesToAdd.forEach(item => reportsBatch.push(item));
+        saveBatch();
+
+        document.getElementById("formSection").style.display = "none";
+        document.getElementById("successSection").style.display = "block";
+    }
+
+    function returnToHome() {
+        document.getElementById("engSpecialty").value = "";
+        document.getElementById("notes").value = "";
+        document.getElementById("tomorrowPlan").value = "";
+        resetProjectBlocksToSingle();
+        handleSpecialtyChange(true);
+
+        document.getElementById("successSection").style.display = "none";
+        document.getElementById("formSection").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetProjectBlocksToSingle() {
+        const container = document.getElementById("projectBlocksContainer");
+        container.innerHTML = "";
+        projectBlockCounter = 0;
+        taskRowCounter = 0;
+        addProjectBlock();
+    }
+
+    function printAdminReports() {
+        if (reportsBatch.length === 0) {
+            alert("لا توجد تقارير مجمّعة لطباعتها.");
+            return;
+        }
+        document.body.classList.remove("printing-eval");
+        document.getElementById("adminTableWrap").style.display = "block";
+        renderAdminBatchTable();
+        window.print();
+    }
+
+    function toggleAdminTable() {
+        const wrap = document.getElementById("adminTableWrap");
+        wrap.style.display = (wrap.style.display === "block") ? "none" : "block";
+        renderAdminBatchTable();
+    }
+
+    function deleteBatchRow(index) {
+        reportsBatch.splice(index, 1);
+        saveBatch();
+    }
+
+    function clearBatch() {
+        if (reportsBatch.length === 0) return;
+        if (confirm("هل تريد مسح جميع التقارير المجمّعة؟")) {
+            reportsBatch = [];
+            saveBatch();
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/\n/g, "<br>");
+    }
+
+    function escapeAttr(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function renderAdminBatchTable() {
+        const tbody = document.getElementById("adminReportsTableBody");
+        updateBatchCountOnly();
+
+        if (reportsBatch.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#777;">لا توجد تقارير مجمّعة حالياً.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+        reportsBatch.forEach((r, i) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${i + 1}</td>
+                <td>${escapeHtml(r.date)}</td>
+                <td>${escapeHtml(r.specialty)}</td>
+                <td>${escapeHtml(r.engineer)}</td>
+                <td>${escapeHtml(r.project)}</td>
+                <td>${escapeHtml(r.building || "-")}</td>
+                <td>${escapeHtml(r.mainCategory)}</td>
+                <td>${escapeHtml(r.task)}</td>
+                <td>${escapeHtml(r.completionRate)}</td>
+                <td>${escapeHtml(r.notes)}</td>
+                <td>${escapeHtml(r.tomorrowPlan)}</td>
+                <td class="no-print"><button class="btn-del" onclick="deleteBatchRow(${i})">حذف</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleMonthlyEvalPanel() {
+        const panel = document.getElementById("monthlyEvalPanel");
+        const isOpening = panel.style.display !== "block";
+        panel.style.display = isOpening ? "block" : "none";
+        if (isOpening) {
+            populateEvalEngineersDropdown();
+            renderEngineerMonthlyView();
+        }
+    }
+
+    function populateEvalEngineersDropdown() {
+        const data = getData();
+        const select = document.getElementById("evalEngineerSelect");
+        const prev = select.value;
+
+        const namesSet = new Set();
+        data.engineers.forEach(e => namesSet.add(e.name));
+        reportsBatch.forEach(r => { if (r.engineer) namesSet.add(r.engineer); });
+
+        select.innerHTML = `<option value="">-- اختر المهندس --</option>`;
+        Array.from(namesSet).forEach(name => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            select.appendChild(opt);
+        });
+
+        if (namesSet.has(prev)) {
+            select.value = prev;
+        }
+    }
+
+    function getEvaluationsStore() {
+        const raw = localStorage.getItem(EVAL_KEY);
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (e) { return {}; }
+    }
+
+    function getFilteredEngineerMonthlyReports(engineerName, monthKey) {
+        return reportsBatch.filter(r => {
+            if (r.engineer !== engineerName) return false;
+            if (!monthKey) return true;
+            const repMonth = r.monthKey || todayInfo.monthKey;
+            return repMonth === monthKey;
+        });
+    }
+
+    function renderEngineerMonthlyView() {
+        const engineerName = document.getElementById("evalEngineerSelect").value;
+        const monthKey = document.getElementById("evalMonthInput").value;
+        const resultArea = document.getElementById("evalResultArea");
+
+        if (!engineerName) {
+            resultArea.style.display = "none";
+            return;
+        }
+
+        resultArea.style.display = "block";
+        const filtered = getFilteredEngineerMonthlyReports(engineerName, monthKey);
+
+        document.getElementById("statReportCount").textContent = filtered.length;
+
+        if (filtered.length > 0) {
+            const sum = filtered.reduce((acc, r) => {
+                const n = typeof r.rateNum === "number"
+                    ? r.rateNum
+                    : parseFloat(String(r.completionRate).replace("%", "")) || 0;
+                return acc + n;
+            }, 0);
+            const avg = (sum / filtered.length).toFixed(1);
+            document.getElementById("statAvgCompletion").textContent = `${avg}%`;
+        } else {
+            document.getElementById("statAvgCompletion").textContent = "0%";
+        }
+
+        const evals = getEvaluationsStore();
+        const key = `${engineerName}__${monthKey || "all"}`;
+        const savedEval = evals[key];
+
+        if (savedEval) {
+            const gradeLabel = savedEval.score !== "" && savedEval.score !== undefined
+                ? `${savedEval.rating} (${savedEval.score}%)`
+                : savedEval.rating;
+            document.getElementById("statSavedGrade").textContent = gradeLabel || "مقيم";
+            document.getElementById("evalRatingSelect").value = savedEval.rating || "";
+            document.getElementById("evalNumericScore").value = savedEval.score ?? "";
+            document.getElementById("evalNotesInput").value = savedEval.notes || "";
+        } else {
+            document.getElementById("statSavedGrade").textContent = "غير مقيم";
+            document.getElementById("evalRatingSelect").value = "";
+            document.getElementById("evalNumericScore").value = "";
+            document.getElementById("evalNotesInput").value = "";
+        }
+
+        const tbody = document.getElementById("evalReportsTableBody");
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#777;">لا توجد تقارير مسجلة لهذا المهندس في الشهر المحدد.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+        filtered.forEach((r, i) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${i + 1}</td>
+                <td>${escapeHtml(r.date)}</td>
+                <td>${escapeHtml(r.specialty)}</td>
+                <td>${escapeHtml(r.project)}</td>
+                <td>${escapeHtml(r.building || "-")}</td>
+                <td>${escapeHtml(r.mainCategory)}</td>
+                <td>${escapeHtml(r.task)}</td>
+                <td>${escapeHtml(r.completionRate)}</td>
+                <td>${escapeHtml(r.notes)}</td>
+                <td>${escapeHtml(r.tomorrowPlan)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function saveMonthlyEvaluation() {
+        const engineerName = document.getElementById("evalEngineerSelect").value;
+        const monthKey = document.getElementById("evalMonthInput").value;
+        const rating = document.getElementById("evalRatingSelect").value;
+        const scoreRaw = document.getElementById("evalNumericScore").value.trim();
+        const notes = document.getElementById("evalNotesInput").value.trim();
+
+        if (!engineerName) {
+            alert("يرجى اختيار المهندس أولاً.");
+            return;
+        }
+        if (!rating) {
+            alert("يرجى اختيار تقدير التقييم الشهري.");
+            return;
+        }
+        if (scoreRaw !== "") {
+            const s = Number(scoreRaw);
+            if (Number.isNaN(s) || s < 0 || s > 100) {
+                alert("يرجى إدخال درجة رقمية صحيحة بين 0 و 100.");
+                return;
+            }
+        }
+
+        const evals = getEvaluationsStore();
+        const key = `${engineerName}__${monthKey || "all"}`;
+        evals[key] = {
+            engineer: engineerName,
+            month: monthKey,
+            rating,
+            score: scoreRaw,
+            notes,
+            updatedAt: new Date().toLocaleDateString("ar-EG")
+        };
+        localStorage.setItem(EVAL_KEY, JSON.stringify(evals));
+        renderEngineerMonthlyView();
+        alert("تم حفظ التقييم الشهري للمهندس بنجاح.");
+    }
+
+    function exportSingleEngineerExcel() {
+        const engineerName = document.getElementById("evalEngineerSelect").value;
+        const monthKey = document.getElementById("evalMonthInput").value;
+
+        if (!engineerName) {
+            alert("يرجى اختيار المهندس أولاً.");
+            return;
+        }
+
+        const filtered = getFilteredEngineerMonthlyReports(engineerName, monthKey);
+        if (filtered.length === 0) {
+            alert("لا توجد تقارير لهذا المهندس في الشهر المحدد لتصديرها.");
+            return;
+        }
+
+        const evals = getEvaluationsStore();
+        const savedEval = evals[`${engineerName}__${monthKey || "all"}`];
+
+        const headers = [
+            "م",
+            "التاريخ",
+            "الاختصاص",
+            "اسم المهندس",
+            "المشروع",
+            "المبنى",
+            "التصنيف الرئيسي",
+            "المهمة",
+            "نسبة الإنجاز",
+            "المعوقات أو الملاحظات",
+            "خطة الغد"
+        ];
+
+        const lines = [headers.map(csvCell).join(",")];
+        filtered.forEach((r, idx) => {
+            lines.push([
+                idx + 1,
+                r.date,
+                r.specialty,
+                r.engineer,
+                r.project,
+                r.building || "-",
+                r.mainCategory,
+                r.task,
+                r.completionRate,
+                r.notes,
+                r.tomorrowPlan
+            ].map(csvCell).join(","));
+        });
+
+        lines.push("");
+        lines.push([csvCell("ملخص التقييم الشهري"), csvCell(engineerName), csvCell(`الشهر: ${monthKey || "الكل"}`)].join(","));
+        lines.push([
+            csvCell("التقدير الشهري"),
+            csvCell(savedEval ? savedEval.rating : "غير مقيم"),
+            csvCell("الدرجة الرقمية"),
+            csvCell(savedEval && savedEval.score !== "" ? `${savedEval.score}%` : "-"),
+            csvCell("ملاحظات التقييم"),
+            csvCell(savedEval && savedEval.notes ? savedEval.notes : "لا يوجد")
+        ].join(","));
+
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeName = engineerName.replace(/\s+/g, "_");
+
+        link.href = url;
+        link.download = `تقرير_وتقييم_${safeName}_${monthKey || todayInfo.isoDate}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function printSingleEngineerEval() {
+        const engineerName = document.getElementById("evalEngineerSelect").value;
+        if (!engineerName) {
+            alert("يرجى اختيار المهندس أولاً.");
+            return;
+        }
+        document.body.classList.add("printing-eval");
+        window.print();
+        setTimeout(() => document.body.classList.remove("printing-eval"), 500);
+    }
+
+    function csvCell(val) {
+        const clean = String(val ?? "").replace(/"/g, '""');
+        return `"${clean}"`;
+    }
+
+    function exportBatchToExcel() {
+        if (reportsBatch.length === 0) {
+            alert("لا توجد تقارير مجمّعة لتصديرها.");
+            return;
+        }
+
+        const headers = [
+            "م",
+            "التاريخ",
+            "الاختصاص",
+            "اسم المهندس",
+            "المشروع",
+            "المبنى",
+            "التصنيف الرئيسي",
+            "المهمة",
+            "نسبة الإنجاز",
+            "المعوقات أو الملاحظات",
+            "خطة الغد"
+        ];
+
+        const lines = [headers.map(csvCell).join(",")];
+        reportsBatch.forEach((r, idx) => {
+            lines.push([
+                idx + 1,
+                r.date,
+                r.specialty,
+                r.engineer,
+                r.project,
+                r.building || "-",
+                r.mainCategory,
+                r.task,
+                r.completionRate,
+                r.notes,
+                r.tomorrowPlan
+            ].map(csvCell).join(","));
+        });
+
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `تقرير_العمل_اليومي_${todayInfo.isoDate}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    addProjectBlock();
+    renderAll();
+    loadBatch();
+</script>
+
+</body>
+</html>
