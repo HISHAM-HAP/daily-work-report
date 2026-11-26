@@ -65,6 +65,43 @@
             font-weight: 700;
         }
 
+        .sync-status-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .sync-pill.connected {
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .sync-pill.local-only {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -350,7 +387,13 @@
             border-radius: 10px;
             font-size: 18px;
             font-weight: 700;
-            margin-bottom: 22px;
+            margin-bottom: 12px;
+        }
+
+        .sync-subnote {
+            color: #166534;
+            font-size: 13.5px;
+            margin-bottom: 20px;
         }
 
         .btn-home {
@@ -382,6 +425,39 @@
             background: var(--surface-soft);
             border: 1px solid var(--border-color);
             border-radius: 12px;
+        }
+
+        .cloud-config-box {
+            background: #fff;
+            border: 1px solid #cfe0d4;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cloud-config-box h4 {
+            margin: 0 0 6px 0;
+            color: var(--green-dark);
+            font-size: 16px;
+        }
+
+        .cloud-config-box p {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .cloud-url-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .cloud-url-row input {
+            flex: 1;
+            min-width: 240px;
+            margin-top: 0;
         }
 
         .lists-section-header {
@@ -667,7 +743,7 @@
         }
 
         @media print {
-            #formSection, .success-box, .admin-bar, .lists-manager-section, .admin-actions, .no-print {
+            #formSection, .success-box, .admin-bar, .lists-manager-section, .cloud-config-box, .admin-actions, .no-print, .sync-status-banner {
                 display: none !important;
             }
             body {
@@ -715,6 +791,15 @@
 <div class="container">
     <div class="page-header">
         <h2>تقرير العمل اليومي</h2>
+    </div>
+
+    <!-- شريط حالة الربط بملف الإكسل / الجدول السحابي -->
+    <div class="sync-status-banner">
+        <div>
+            <span id="syncStatusPill" class="sync-pill local-only">وضع التخزين المحلي</span>
+            <span id="syncStatusText" style="margin-right: 6px;">يتم الحفظ محلياً في المتصفح؛ أضف رابط Web App من لوحة رئيس القسم لترحيل النتائج تلقائياً إلى ملف الإكسل/الجدول الخاص بك.</span>
+        </div>
+        <button type="button" class="btn-mini" id="btnRetryQueue" onclick="flushPendingQueue()" style="display:none; background:#15803d; color:#fff;">مزامنة التقارير المؤجلة (<span id="pendingQueueCount">0</span>)</button>
     </div>
 
     <!-- نموذج تعبئة التقرير -->
@@ -774,6 +859,7 @@
     <!-- رسالة النجاح والعودة للصفحة الرئيسية -->
     <div class="success-box" id="successSection">
         <div class="success-message">تم إرسال التقرير بنجاح</div>
+        <div class="sync-subnote" id="successSyncNote"></div>
         <div>
             <button class="btn-home" onclick="returnToHome()">العودة إلى الصفحة الرئيسية</button>
         </div>
@@ -787,6 +873,19 @@
     <!-- لوحة رئيس القسم -->
     <div class="admin-panel" id="adminPanel">
         <h3>لوحة رئيس القسم</h3>
+
+        <!-- إعدادات ربط ملف الإكسل / الجدول السحابي (GitHub Pages + Google Sheets Web App) -->
+        <div class="cloud-config-box no-print">
+            <h4>ربط النتائج بملف الإكسل / جدول البيانات الخاص بك</h4>
+            <p>
+                أدخل رابط <strong>Web App</strong> الخاص بـ Google Apps Script المرتبط بملفك لترحيل كل تقرير يُرسل من الرابط المنشور على GitHub Pages تلقائياً إلى جدولك (ويمكنك تنزيله بصيغة Excel <code>.xlsx</code> في أي وقت).
+            </p>
+            <div class="cloud-url-row">
+                <input type="url" id="sheetWebAppUrlInput" placeholder="https://script.google.com/macros/s/....../exec">
+                <button type="button" class="btn-add" onclick="saveSheetWebAppUrl()">حفظ رابط الربط</button>
+                <button type="button" class="btn-mini" onclick="testSheetConnection()">اختبار الاتصال</button>
+            </div>
+        </div>
 
         <!-- قسم القوائم القابلة للتعديل -->
         <div class="lists-manager-section">
@@ -1011,6 +1110,11 @@
     const STORAGE_KEY = "daily_work_report_lists_v7";
     const BATCH_KEY = "daily_work_report_batch_v5";
     const EVAL_KEY = "daily_work_report_monthly_eval_v1";
+    const SHEET_URL_KEY = "daily_work_report_sheet_webapp_url_v1";
+    const PENDING_QUEUE_KEY = "daily_work_report_pending_queue_v1";
+
+    // يمكنك وضع رابط Web App الافتراضي هنا ليعمل تلقائياً لكل من يفتح الرابط من GitHub Pages
+    const DEFAULT_SHEET_WEB_APP_URL = "";
 
     const defaultData = {
         specialties: ["مدني", "معماري", "إنشائي", "كهرباء", "ميكانيك"],
@@ -1035,6 +1139,154 @@
     let reportsBatch = [];
     let projectBlockCounter = 0;
     let taskRowCounter = 0;
+
+    function getSheetWebAppUrl() {
+        const saved = localStorage.getItem(SHEET_URL_KEY);
+        if (saved && saved.trim()) return saved.trim();
+        return DEFAULT_SHEET_WEB_APP_URL.trim();
+    }
+
+    function getPendingQueue() {
+        const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+        if (!raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function savePendingQueue(queue) {
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(queue));
+        updateSyncStatusUI();
+    }
+
+    function enqueuePendingEntries(entries) {
+        const queue = getPendingQueue();
+        entries.forEach(item => queue.push(item));
+        savePendingQueue(queue);
+    }
+
+    function updateSyncStatusUI() {
+        const url = getSheetWebAppUrl();
+        const queue = getPendingQueue();
+        const pill = document.getElementById("syncStatusPill");
+        const text = document.getElementById("syncStatusText");
+        const retryBtn = document.getElementById("btnRetryQueue");
+        const countEl = document.getElementById("pendingQueueCount");
+
+        const urlInput = document.getElementById("sheetWebAppUrlInput");
+        if (urlInput && document.activeElement !== urlInput) {
+            urlInput.value = url;
+        }
+
+        if (countEl) {
+            countEl.textContent = queue.length;
+        }
+        if (retryBtn) {
+            retryBtn.style.display = queue.length > 0 && url ? "inline-block" : "none";
+        }
+
+        if (!url) {
+            pill.className = "sync-pill local-only";
+            pill.textContent = "وضع التخزين المحلي";
+            text.textContent = "لم يتم ضبط رابط ملف الإكسل/الجدول السحابي بعد. افتح لوحة رئيس القسم لإضافة رابط Web App الخاص بملفك.";
+        } else if (queue.length > 0) {
+            pill.className = "sync-pill local-only";
+            pill.textContent = "بانتظار مزامنة مؤجلة";
+            text.textContent = `الربط مفعّل، ويوجد ${queue.length} سجل بانتظار المزامنة إلى ملفك.`;
+        } else {
+            pill.className = "sync-pill connected";
+            pill.textContent = "متصل بملف النتائج";
+            text.textContent = "يتم إرسال التقارير تلقائياً إلى رابط ملف الإكسل/الجدول المربوط عند الإرسال.";
+        }
+    }
+
+    function saveSheetWebAppUrl() {
+        const input = document.getElementById("sheetWebAppUrlInput");
+        const val = input.value.trim();
+        if (val && !val.startsWith("https://")) {
+            alert("يرجى إدخال رابط صحيح يبدأ بـ https://");
+            return;
+        }
+        localStorage.setItem(SHEET_URL_KEY, val);
+        updateSyncStatusUI();
+        alert(val ? "تم حفظ رابط الربط بنجاح." : "تم مسح رابط الربط والعودة للتخزين المحلي.");
+        if (val && getPendingQueue().length > 0) {
+            flushPendingQueue();
+        }
+    }
+
+    async function sendEntriesToCloudExcel(entries) {
+        const url = getSheetWebAppUrl();
+        if (!url) {
+            return { ok: false, reason: "no_url" };
+        }
+        try {
+            await fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    source: "daily_work_report_github",
+                    sentAt: new Date().toISOString(),
+                    entries
+                })
+            });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: "network_error", error: err };
+        }
+    }
+
+    async function flushPendingQueue() {
+        const url = getSheetWebAppUrl();
+        const queue = getPendingQueue();
+        if (!url || queue.length === 0) return;
+
+        const res = await sendEntriesToCloudExcel(queue);
+        if (res.ok) {
+            savePendingQueue([]);
+            alert("تمت مزامنة التقارير المؤجلة بنجاح.");
+        } else {
+            alert("تعذر إتمام المزامنة حالياً، يرجى التحقق من الاتصال أو رابط Web App.");
+        }
+    }
+
+    async function testSheetConnection() {
+        const input = document.getElementById("sheetWebAppUrlInput");
+        const val = input.value.trim();
+        if (!val) {
+            alert("يرجى إدخال رابط Web App أولاً.");
+            return;
+        }
+        localStorage.setItem(SHEET_URL_KEY, val);
+        updateSyncStatusUI();
+
+        const testPayload = [{
+            date: getTodayInfo().display,
+            isoDate: getTodayInfo().isoDate,
+            monthKey: getTodayInfo().monthKey,
+            specialty: "اختبار اتصال",
+            engineer: "نظام الربط",
+            project: "اختبار مزامنة GitHub + Excel",
+            building: "-",
+            mainCategory: "اختبار",
+            task: "فحص وصول البيانات",
+            completionRate: "100%",
+            rateNum: 100,
+            notes: "رسالة اختبار اتصال من لوحة رئيس القسم",
+            tomorrowPlan: "-"
+        }];
+
+        const res = await sendEntriesToCloudExcel(testPayload);
+        if (res.ok) {
+            alert("تم إرسال طلب الاختبار إلى الرابط. تحقق من ظهور صف الاختبار في ملفك/جدولك.");
+        } else {
+            alert("تعذر إرسال طلب الاختبار. تأكد من صحة الرابط وصلاحيات النشر.");
+        }
+    }
 
     function getTodayInfo() {
         const now = new Date();
@@ -1534,6 +1786,7 @@
         });
 
         populateEvalEngineersDropdown();
+        updateSyncStatusUI();
     }
 
     function renderAll(options = {}) {
@@ -1562,6 +1815,7 @@
             document.getElementById("adminPanel").style.display = "block";
             renderAdminBatchTable();
             populateEvalEngineersDropdown();
+            updateSyncStatusUI();
         } else {
             alert("كلمة المرور غير صحيحة.");
         }
@@ -1696,7 +1950,7 @@
         document.getElementById("adminBatchCount").textContent = reportsBatch.length;
     }
 
-    function submitReport() {
+    async function submitReport() {
         const specialty = document.getElementById("engSpecialty").value;
         const engineer = document.getElementById("engName").value;
         const date = document.getElementById("reportDate").value;
@@ -1787,6 +2041,20 @@
         entriesToAdd.forEach(item => reportsBatch.push(item));
         saveBatch();
 
+        const syncNoteEl = document.getElementById("successSyncNote");
+        const sheetUrl = getSheetWebAppUrl();
+        if (sheetUrl) {
+            const syncRes = await sendEntriesToCloudExcel(entriesToAdd);
+            if (syncRes.ok) {
+                syncNoteEl.textContent = "تم ترحيل البيانات إلى ملف الإكسل/الجدول المربوط وحفظها محلياً.";
+            } else {
+                enqueuePendingEntries(entriesToAdd);
+                syncNoteEl.textContent = "تم الحفظ محلياً وأُضيف التقرير لقائمة المزامنة المؤجلة لإرساله عند توفر الاتصال.";
+            }
+        } else {
+            syncNoteEl.textContent = "تم الحفظ محلياً (لم يتم ضبط رابط ملف الإكسل السحابي بعد).";
+        }
+
         document.getElementById("formSection").style.display = "none";
         document.getElementById("successSection").style.display = "block";
     }
@@ -1847,7 +2115,8 @@
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
-            .replace(/\n/g, "<br>");
+            .replace(/
+/g, "<br>");
     }
 
     function escapeAttr(str) {
@@ -2105,8 +2374,9 @@
             csvCell(savedEval && savedEval.notes ? savedEval.notes : "لا يوجد")
         ].join(","));
 
-        const bom = "\uFEFF";
-        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const bom = "﻿";
+        const blob = new Blob([bom + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         const safeName = engineerName.replace(/\s+/g, "_");
@@ -2172,8 +2442,9 @@
             ].map(csvCell).join(","));
         });
 
-        const bom = "\uFEFF";
-        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const bom = "﻿";
+        const blob = new Blob([bom + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
@@ -2188,6 +2459,7 @@
     addProjectBlock();
     renderAll();
     loadBatch();
+    updateSyncStatusUI();
 </script>
 
 </body>
